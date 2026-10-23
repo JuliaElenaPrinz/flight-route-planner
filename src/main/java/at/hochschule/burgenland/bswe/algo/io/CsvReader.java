@@ -38,6 +38,10 @@ public class CsvReader {
                     log.warn("Skipping row {}: a required field is blank. Content: {}", lineNr, line);
                     continue;
                 }
+                if (!split[1].trim().matches("[A-Z]{3}")){
+                    log.warn("Skipping row {}: invalid IATA format; expected 3 uppercase letters (A-Z). Content: {}", lineNr, line);
+                    continue;
+                }
 
                 try {
                     airports.add(new Airport(
