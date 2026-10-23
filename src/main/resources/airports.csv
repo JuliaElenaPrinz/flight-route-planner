@@ -1,0 +1,52 @@
+id,iata,city,country,latitude,longitude
+1,LHR,London,United Kingdom,51.470748,-0.459909
+2,LAX,Los Angeles,United States,33.942501,-118.407997
+3,ORD,Chicago,United States,41.978600,-87.904800
+4,JFK,New York,United States,40.639447,-73.779317
+5,ATL,Atlanta,United States,33.636700,-84.428101
+6,CDG,Paris,France,49.008960,2.554117
+7,SFO,San Francisco,United States,37.619806,-122.374821
+8,AMS,Amsterdam,Netherlands,52.308601,4.763890
+9,DFW,Dallas-Fort Worth,United States,32.896801,-97.038002
+10,FRA,Frankfurt am Main,Germany,50.026706,8.558350
+11,EWR,Newark,United States,40.689400,-74.170545
+12,LAS,Las Vegas,United States,36.083361,-115.151817
+13,MCO,Orlando,United States,28.429399,-81.308998
+14,DEN,Denver,United States,39.860027,-104.673792
+15,MIA,Miami,United States,25.796011,-80.289751
+16,LGA,New York,United States,40.777199,-73.872597
+17,IAD,Dulles,United States,38.944500,-77.455803
+18,BOS,Boston,United States,42.361970,-71.007900
+19,SEA,Seattle,United States,47.447943,-122.310276
+20,PHX,Phoenix,United States,33.435302,-112.005905
+21,PHL,Philadelphia,United States,39.871899,-75.241096
+22,CLT,Charlotte,United States,35.214001,-80.943100
+23,LGW,London,United Kingdom,51.148744,-0.185739
+24,IAH,Houston,United States,29.984400,-95.341400
+25,DTW,Detroit,United States,42.213770,-83.353786
+26,DCA,Washington,United States,38.852100,-77.037697
+27,MSP,Minneapolis,United States,44.880081,-93.221741
+28,MUC,Munich,Germany,48.353802,11.786100
+29,YYZ,Toronto,Canada,43.675935,-79.629421
+30,FCO,Rome,Italy,41.804532,12.251998
+31,BCN,Barcelona,Spain,41.297100,2.078460
+32,MAD,Madrid,Spain,40.493407,-3.572249
+33,SLC,Salt Lake City,United States,40.788860,-111.979866
+34,DUB,Dublin,Ireland,53.428713,-6.262121
+35,FLL,Fort Lauderdale,United States,26.072599,-80.152702
+36,SAN,San Diego,United States,32.733601,-117.190002
+37,MDW,Chicago,United States,41.785999,-87.752403
+38,BWI,Baltimore,United States,39.175400,-76.668297
+39,ZRH,Zurich,Switzerland,47.458056,8.548056
+40,CPH,Copenhagen,Denmark,55.617901,12.656000
+41,BRU,Zaventem,Belgium,50.901402,4.484440
+42,VIE,Vienna,Austria,48.110298,16.569700
+43,STN,London,United Kingdom,51.884998,0.235000
+44,SIN,Singapore,Singapore,1.350190,103.994003
+45,HNL,Honolulu,United States,21.318387,-157.925670
+46,DXB,Dubai,United Arab Emirates,25.249790,55.370992
+47,YVR,Vancouver,Canada,49.193901,-123.183998
+48,STL,St Louis,United States,38.748697,-90.370003
+49,NRT,Narita,Japan,35.768580,140.388714
+50,PDX,Portland,United States,45.588699,-122.598000
+51,MSY,New Orleans,United States,29.993401,-90.264673
