@@ -1,6 +1,7 @@
 package at.hochschule.burgenland.bswe.algo.io;
 
 import at.hochschule.burgenland.bswe.algo.model.Airport;
+import at.hochschule.burgenland.bswe.algo.model.Flight;
 import lombok.extern.log4j.Log4j2;
 
 import java.io.BufferedReader;
@@ -9,67 +10,139 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.time.LocalTime;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 
 @Log4j2
 public class CsvReader {
 
     public List<Airport> readAirportsFromCsv() {
         Path path = Paths.get("src", "main", "resources", "airports.csv");
-        List<Airport> airports = new ArrayList<>();
+
+        return readCsv(path, 6, fields -> {
+            if (!isValidIata(fields[1])) {
+                throw new IllegalArgumentException(
+                        "invalid IATA format; expected 3 uppercase letters (A-Z)"
+                );
+            }
+//id,iata,city,country,latitude,longitude
+            return new Airport(
+                    Integer.parseInt(fields[0]),
+                    fields[1],
+                    fields[2],
+                    fields[3],
+                    Double.parseDouble(fields[4]),
+                    Double.parseDouble(fields[5])
+            );
+        });
+    }
+
+    public List<Flight> readFlightsFromCsv() {
+        Path path = Paths.get("src", "main", "resources", "flights.csv");
+
+        return readCsv(path, 8, fields -> {
+            if (!isValidIata(fields[1]) || !isValidIata(fields[2])) {
+                throw new IllegalArgumentException(
+                        "invalid origin or destination IATA format"
+                );
+            }
+//id,origin,destination,airline,flightNumber,duration,price,departureTime
+            return new Flight(
+                    Integer.parseInt(fields[0]),
+                    fields[1],
+                    fields[2],
+                    fields[3],
+                    fields[4],
+                    Integer.parseInt(fields[5]),
+                    Double.parseDouble(fields[6]),
+                    LocalTime.parse(fields[7])
+            );
+        });
+    }
+
+    private <T> List<T> readCsv(
+            Path path,
+            int expectedColumns,
+            Function<String[], T> mapper
+    ) {
+        List<T> result = new ArrayList<>();
 
         try (BufferedReader br = Files.newBufferedReader(path)) {
-            br.readLine();
+            br.readLine(); // Header überspringen
+
             String line;
             int lineNr = 1;
 
             while ((line = br.readLine()) != null) {
                 lineNr++;
 
-                if (line.isBlank()) continue;
+                if (line.isBlank()) {
+                    continue;
+                }
 
-                String[] split = line.split(",", -1);
-                if (split.length != 6) {
-                    log.warn("Skipping row {}: expected 6 columns, found {}. Content: {}", lineNr, split.length, line);
+                String[] fields = line.split(",", -1);
+
+                if (!hasExpectedColumnCount(fields, expectedColumns)) {
+                    log.warn(
+                            "Skipping row {}: expected {} columns, found {}. Content: {}",
+                            lineNr, expectedColumns, fields.length, line
+                    );
                     continue;
                 }
-                if (hasBlankField(split)) {
-                    log.warn("Skipping row {}: a required field is blank. Content: {}", lineNr, line);
-                    continue;
+
+                for (int i = 0; i < fields.length; i++) {
+                    fields[i] = fields[i].trim();
                 }
-                if (!split[1].trim().matches("[A-Z]{3}")){
-                    log.warn("Skipping row {}: invalid IATA format; expected 3 uppercase letters (A-Z). Content: {}", lineNr, line);
+
+                if (hasBlankField(fields)) {
+                    log.warn(
+                            "Skipping row {}: a required field is blank. Content: {}",
+                            lineNr, line
+                    );
                     continue;
                 }
 
                 try {
-                    airports.add(new Airport(
-                            Integer.parseInt(split[0].trim()),     //id
-                            split[1].trim(),                       //iata
-                            split[2].trim(),                       //city
-                            split[3].trim(),                       //country
-                            Double.parseDouble(split[4].trim()),   //latitude
-                            Double.parseDouble(split[5].trim())    //longitude
-                    ));
-                } catch (NumberFormatException e) {
-                    log.warn("Skipping row {}: invalid numeric value. Content: {}", lineNr, line);
+                    result.add(mapper.apply(fields));
+                } catch (IllegalArgumentException | DateTimeParseException e) {
+                    log.warn(
+                            "Skipping row {}: {}. Content: {}",
+                            lineNr, e.getMessage(), line
+                    );
                 }
             }
 
         } catch (IOException e) {
-            log.error("Failed to read airport data from {}", path, e);
+            log.error("Failed to read CSV data from {}", path, e);
             throw new UncheckedIOException(e);
         }
-        return airports;
+
+        return result;
     }
 
-    private boolean hasBlankField(String[] fields){
-        for (String field: fields){
-            if(field.isBlank()){
+    private boolean hasBlankField(String[] fields) {
+        for (String field : fields) {
+            if (field.isBlank()) {
                 return true;
             }
         }
         return false;
     }
+
+    private static boolean isValidIata(String iata) {
+        return iata.trim().matches("[A-Z]{3}");
+    }
+
+    private boolean hasExpectedColumnCount(String[] fields, int expected) {
+        return fields.length == expected;
+    }
 }
+
+
+
+
+
+
