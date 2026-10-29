@@ -28,14 +28,14 @@ public class CsvReader {
                         "invalid IATA format; expected 3 uppercase letters (A-Z)"
                 );
             }
-//id,iata,city,country,latitude,longitude
+
             return new Airport(
-                    Integer.parseInt(fields[0]),
-                    fields[1],
-                    fields[2],
-                    fields[3],
-                    Double.parseDouble(fields[4]),
-                    Double.parseDouble(fields[5])
+                    Integer.parseInt(fields[0]),    //id
+                    fields[1],                      //iata
+                    fields[2],                      // city
+                    fields[3],                      //country
+                    Double.parseDouble(fields[4]),  //latitude
+                    Double.parseDouble(fields[5])   //longitude
             );
         });
     }
@@ -49,25 +49,21 @@ public class CsvReader {
                         "invalid origin or destination IATA format"
                 );
             }
-//id,origin,destination,airline,flightNumber,duration,price,departureTime
+
             return new Flight(
-                    Integer.parseInt(fields[0]),
-                    fields[1],
-                    fields[2],
-                    fields[3],
-                    fields[4],
-                    Integer.parseInt(fields[5]),
-                    Double.parseDouble(fields[6]),
-                    LocalTime.parse(fields[7])
+                    Integer.parseInt(fields[0]),        //id
+                    fields[1],                          //origin
+                    fields[2],                          //destination
+                    fields[3],                          //airline
+                    fields[4],                          //flightNumber
+                    Integer.parseInt(fields[5]),        //duration
+                    Double.parseDouble(fields[6]),      //price
+                    LocalTime.parse(fields[7])          //departureTime
             );
         });
     }
 
-    private <T> List<T> readCsv(
-            Path path,
-            int expectedColumns,
-            Function<String[], T> mapper
-    ) {
+    private <T> List<T> readCsv(Path path, int expectedColumns, Function<String[], T> mapper) {
         List<T> result = new ArrayList<>();
 
         try (BufferedReader br = Files.newBufferedReader(path)) {
@@ -86,8 +82,7 @@ public class CsvReader {
                 String[] fields = line.split(",", -1);
 
                 if (!hasExpectedColumnCount(fields, expectedColumns)) {
-                    log.warn(
-                            "Skipping row {}: expected {} columns, found {}. Content: {}",
+                    log.warn("Skipping row {}: expected {} columns, found {}. Content: {}",
                             lineNr, expectedColumns, fields.length, line
                     );
                     continue;
@@ -98,8 +93,7 @@ public class CsvReader {
                 }
 
                 if (hasBlankField(fields)) {
-                    log.warn(
-                            "Skipping row {}: a required field is blank. Content: {}",
+                    log.warn("Skipping row {}: a required field is blank. Content: {}",
                             lineNr, line
                     );
                     continue;

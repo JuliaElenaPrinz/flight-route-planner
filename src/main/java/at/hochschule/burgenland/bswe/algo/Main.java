@@ -5,6 +5,7 @@ import at.hochschule.burgenland.bswe.algo.io.CsvReader;
 import at.hochschule.burgenland.bswe.algo.model.Airport;
 import at.hochschule.burgenland.bswe.algo.model.Flight;
 
+
 import java.util.List;
 
 public class Main {
@@ -22,6 +23,8 @@ public class Main {
         for (Flight flight: flights){
             System.out.println(flight);
         }
+
+
     }
 
 
