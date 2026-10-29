@@ -17,7 +17,7 @@ class RouteTest {
 
     @Test
     void directFlightHasNoStopovers() {
-        Route route = new Route(List.of(createFlight(1, "VIE", "LHR", 150, 220.00, "08:00")));
+        Route route = new Route(1,List.of(createFlight(1, "VIE", "LHR", 150, 220.00, "08:00")));
 
         assertEquals(220.00, route.getTotalPrice(), 0.001);
         assertEquals(150, route.getTotalDuration());
@@ -26,7 +26,7 @@ class RouteTest {
 
     @Test
     void totalPriceIsSumOfAllFlights() {
-        Route route = new Route(List.of(
+        Route route = new Route(1,List.of(
                 createFlight(1, "VIE", "FRA", 90, 65.00, "07:00"),
                 createFlight(2, "FRA", "LHR", 95, 75.50, "09:15")
         ));
@@ -36,8 +36,8 @@ class RouteTest {
 
     @Test
     void totalDurationIncludesWaitingTime() {
-        // Ankunft FRA 08:30, Abflug 09:15 -> 45 Minuten warten
-        Route route = new Route(List.of(
+        // Ankunft FRA 08:30, Abflug 09:15 → 45 Minuten warten
+        Route route = new Route(1,List.of(
                 createFlight(1, "VIE", "FRA", 90, 65.00, "07:00"),
                 createFlight(2, "FRA", "LHR", 95, 75.00, "09:15")
         ));
@@ -48,8 +48,8 @@ class RouteTest {
 
     @Test
     void transferUnder20MinutesTakesFlightNextDay() {
-        // Ankunft 08:30, Abflug 08:40 -> nur 10 Minuten, also erst am nächsten Tag
-        Route route = new Route(List.of(
+        // Ankunft 08:30, Abflug 08:40 → nur 10 Minuten, also erst am nächsten Tag
+        Route route = new Route(1,List.of(
                 createFlight(1, "VIE", "FRA", 90, 65.00, "07:00"),
                 createFlight(2, "FRA", "LHR", 95, 75.00, "08:40")
         ));
@@ -60,7 +60,7 @@ class RouteTest {
     @Test
     void transferOfExactly20MinutesIsAllowed() {
         // Ankunft 08:30, Abflug 08:50
-        Route route = new Route(List.of(
+        Route route = new Route(1,List.of(
                 createFlight(1, "VIE", "FRA", 90, 65.00, "07:00"),
                 createFlight(2, "FRA", "LHR", 95, 75.00, "08:50")
         ));
@@ -70,8 +70,8 @@ class RouteTest {
 
     @Test
     void connectingFlightAfterMidnight() {
-        // Ankunft 23:30, Abflug 01:00 am nächsten Tag -> 90 Minuten warten
-        Route route = new Route(List.of(
+        // Ankunft 23:30, Abflug 01:00 am nächsten Tag → 90 Minuten warten
+        Route route = new Route(1,List.of(
                 createFlight(1, "VIE", "FRA", 90, 65.00, "22:00"),
                 createFlight(2, "FRA", "LHR", 95, 75.00, "01:00")
         ));
@@ -81,7 +81,7 @@ class RouteTest {
 
     @Test
     void routeWithThreeStopovers() {
-        Route route = new Route(List.of(
+        Route route = new Route(1,List.of(
                 createFlight(1, "VIE", "FRA", 60, 50.00, "06:00"),
                 createFlight(2, "FRA", "AMS", 60, 60.00, "07:30"),
                 createFlight(3, "AMS", "LHR", 60, 70.00, "09:00"),
@@ -96,14 +96,14 @@ class RouteTest {
 
     @Test
     void emptyRouteThrowsException() {
-        assertThrows(IllegalArgumentException.class, () -> new Route(new ArrayList<>()));
+        assertThrows(IllegalArgumentException.class, () -> new Route(1,new ArrayList<>()));
     }
 
     @Test
     void changingOriginalListDoesNotChangeRoute() {
         List<Flight> flights = new ArrayList<>();
         flights.add(createFlight(1, "VIE", "LHR", 150, 220.00, "08:00"));
-        Route route = new Route(flights);
+        Route route = new Route(1,flights);
 
         flights.add(createFlight(2, "LHR", "JFK", 480, 400.00, "12:00"));
 

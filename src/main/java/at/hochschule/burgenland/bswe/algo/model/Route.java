@@ -9,14 +9,21 @@ public class Route {
     private static final int MINUTES_PER_DAY = 24 * 60;
     private static final int MIN_TRANSFER_MINUTES = 20;
 
+    private final int id;
+
     private final List<Flight> flights;
 
-    public Route(List<Flight> flights) {
+    public Route(int id, List<Flight> flights) {
+        this.id = id;
         if (flights == null || flights.isEmpty()) {
             throw new IllegalArgumentException("a route needs at least one flight");
         }
         // Kopie, damit die Liste von außen nicht verändert werden kann
         this.flights = new ArrayList<>(flights);
+    }
+
+    public int getId() {
+        return id;
     }
 
     public List<Flight> getFlights() {
