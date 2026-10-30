@@ -120,7 +120,7 @@ public class CsvReaderTest {
     }
 
     @Test
-    void returnsEmptyListWhenAirportsFileContainsOnlyHeader()throws IOException{
+    void returnsEmptyListWhenAirportsFileContainsOnlyHeader() throws IOException {
         Path path = tempDir.resolve("airports.csv");
         Files.write(path, List.of("id,iata,city,country,latitude,longitude"));
 
@@ -128,6 +128,65 @@ public class CsvReaderTest {
         List<Airport> airports = reader.readAirportsFromCsv(path);
 
         assertTrue(airports.isEmpty());
+    }
+
+    @Test
+    void readsFlightWithAllFields() throws IOException {
+        Path path = tempDir.resolve("flights.csv");
+        Files.write(path, List.of(
+                "id,origin,destination,airline,flightNumber,duration,price,departureTime",
+                "2,VIE,FRA,Austrian,OS1002,90,65.00,07:00"
+        ));
+        CsvReader reader = new CsvReader();
+        List<Flight> flights = reader.readFlightsFromCsv(path);
+
+        assertEquals(1, flights.size());
+        assertEquals(2, flights.get(0).id());
+        assertEquals("VIE", flights.get(0).origin());
+        assertEquals("FRA", flights.get(0).destination());
+        assertEquals("Austrian", flights.get(0).airline());
+        assertEquals("OS1002", flights.get(0).flightNumber());
+        assertEquals(90, flights.get(0).duration());
+        assertEquals(65.00, flights.get(0).price());
+        assertEquals(LocalTime.of(7, 0), flights.get(0).departureTime());
+
+    }
+
+    @Test
+    void skipsFlightsWithInvalidOriginOrDestination() throws IOException {
+        Path path = tempDir.resolve("flights.csv");
+        Files.write(path, List.of(
+                "id,origin,destination,airline,flightNumber,duration,price,departureTime",
+                "1,vie,FRA,Austrian,OS1001,90,65.00,07:00",
+                "2,VIE,fra,Austrian,OS1002,90,65.00,07:00",
+                "3,VIE,FRA,Austrian,OS1003,90,65.00,07:00"
+        ));
+        CsvReader reader = new CsvReader();
+        List<Flight> flights = reader.readFlightsFromCsv(path);
+
+        assertEquals(1, flights.size());
+        assertEquals(3, flights.get(0).id());
+        assertEquals("VIE", flights.get(0).origin());
+        assertEquals("FRA", flights.get(0).destination());
+
+    }
+
+    @Test
+    void skipsFlightsWithInvalidDepartureTime() throws IOException {
+        Path path = tempDir.resolve("flights.csv");
+        Files.write(path, List.of(
+                "id,origin,destination,airline,flightNumber,duration,price,departureTime",
+                "1,VIE,FRA,Austrian,OS1001,90,65.00,25:00",
+                "2,VIE,FRA,Austrian,OS1002,90,65.00,abc",
+                "3,VIE,FRA,Austrian,OS1003,90,65.00,07:00"
+        ));
+        CsvReader reader = new CsvReader();
+        List<Flight> flights = reader.readFlightsFromCsv(path);
+
+        assertEquals(1, flights.size());
+        assertEquals(3, flights.get(0).id());
+        assertEquals(LocalTime.of(7,0), flights.get(0).departureTime());
+
     }
 
 
