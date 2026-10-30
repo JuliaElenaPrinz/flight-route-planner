@@ -81,7 +81,7 @@ public class CsvWriterTest {
         Path path = tempDir.resolve("routes.csv");
 
         CsvWriter writer = new CsvWriter();
-        writer.writeRoutesToCsv(List.of(route1, route2), path);
+        writer.writeRoutesToCsv(List.of(route1, route2),path);
 
         List<String> lines = Files.readAllLines(path);
 
