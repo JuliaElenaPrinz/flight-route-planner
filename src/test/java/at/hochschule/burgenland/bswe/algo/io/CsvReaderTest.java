@@ -1,5 +1,6 @@
 package at.hochschule.burgenland.bswe.algo.io;
 
+import at.hochschule.burgenland.bswe.algo.model.Airport;
 import at.hochschule.burgenland.bswe.algo.model.Flight;
 import at.hochschule.burgenland.bswe.algo.model.Route;
 import org.junit.jupiter.api.BeforeEach;
@@ -7,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalTime;
@@ -35,6 +37,99 @@ public class CsvReaderTest {
         );
 
     }
+
+    @Test
+    void readAirportWithAllFields() throws IOException {
+        Path path = tempDir.resolve("airports.csv");
+        Files.write(path, List.of(
+                "id,iata,city,country,latitude,longitude",
+                "1,VIE,Vienna,Austria,48.110298,16.5697"
+        ));
+        CsvReader reader = new CsvReader();
+        List<Airport> airports = reader.readAirportsFromCsv(path);
+
+        assertEquals(1, airports.size());
+        assertEquals(1, airports.get(0).id());
+        assertEquals("VIE", airports.get(0).iata());
+        assertEquals("Vienna", airports.get(0).city());
+        assertEquals("Austria", airports.get(0).country());
+        assertEquals(48.110298, airports.get(0).latitude());
+        assertEquals(16.5697, airports.get(0).longitude());
+
+    }
+
+    @Test
+    void skipsAirportsWithInvalidIata() throws IOException {
+        Path path = tempDir.resolve("airports.csv");
+        Files.write(path, List.of(
+                "id,iata,city,country,latitude,longitude",
+                "1,vie,Vienna,Austria,48.110298,16.5697",
+                "2,VI,Vienna,Austria,48.110298,16.5697",
+                "3,VIEX,Vienna,Austria,48.110298,16.5697",
+                "4,V1E,Vienna,Austria,48.110298,16.5697",
+                "5,VIE,Vienna,Austria,48.110298,16.5697"
+        ));
+        CsvReader reader = new CsvReader();
+        List<Airport> airports = reader.readAirportsFromCsv(path);
+
+        assertEquals(1, airports.size());
+        assertEquals(5, airports.get(0).id());
+        assertEquals("VIE", airports.get(0).iata());
+    }
+
+    @Test
+    void skipsAirportsWithInvalidNumericFields() throws IOException {
+        Path path = tempDir.resolve("airports.csv");
+        Files.write(path, List.of(
+                "id,iata,city,country,latitude,longitude",
+                "abc,VIE,Vienna,Austria,48.110298,16.5697",
+                "2,VIE,Vienna,Austria,abc,16.5697",
+                "3,VIE,Vienna,Austria,48.110298,abc",
+                "4,VIE,Vienna,Austria,48.110298,16.5697"
+        ));
+        CsvReader reader = new CsvReader();
+        List<Airport> airports = reader.readAirportsFromCsv(path);
+
+        assertEquals(1, airports.size());
+        assertEquals(4, airports.get(0).id());
+
+    }
+
+    @Test
+    void throwsUncheckedIOExceptionWhenAirportsFileIsMissing() {
+        Path path = tempDir.resolve("airports.csv");
+
+        CsvReader reader = new CsvReader();
+        try {
+            reader.readAirportsFromCsv(path);
+            fail("Expected an UncheckedIOException");
+        } catch (UncheckedIOException e) {
+            assertNotNull(e.getCause());
+        }
+    }
+
+    @Test
+    void returnsEmptyListWhenAirportsFileIsEmpty() throws IOException {
+        Path path = tempDir.resolve("airports.csv");
+        Files.write(path, List.of());
+
+        CsvReader reader = new CsvReader();
+        List<Airport> airports = reader.readAirportsFromCsv(path);
+
+        assertTrue(airports.isEmpty());
+    }
+
+    @Test
+    void returnsEmptyListWhenAirportsFileContainsOnlyHeader()throws IOException{
+        Path path = tempDir.resolve("airports.csv");
+        Files.write(path, List.of("id,iata,city,country,latitude,longitude"));
+
+        CsvReader reader = new CsvReader();
+        List<Airport> airports = reader.readAirportsFromCsv(path);
+
+        assertTrue(airports.isEmpty());
+    }
+
 
     @Test
     void createsMissingRoutesFile() throws IOException {
@@ -121,8 +216,9 @@ public class CsvReaderTest {
         assertEquals(4, routes.get(0).getId());
         assertEquals(List.of(firstFlight, secondFlight), routes.get(0).getFlights());
     }
+
     @Test
-    void skipsRoutesWithWrongColumnCountOrBlankFields() throws IOException{
+    void skipsRoutesWithWrongColumnCountOrBlankFields() throws IOException {
         Path path = tempDir.resolve("routes.csv");
 
         Files.write(path, List.of(

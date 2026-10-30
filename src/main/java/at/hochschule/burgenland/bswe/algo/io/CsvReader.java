@@ -24,8 +24,12 @@ public class CsvReader {
     private static final Path FLIGHTS_PATH = Paths.get("src", "main", "resources", "flights.csv");
 
     public List<Airport> readAirportsFromCsv() {
+        return readAirportsFromCsv(AIRPORTS_PATH);
+    }
 
-        return readCsv(AIRPORTS_PATH, 6, fields -> {
+    List<Airport> readAirportsFromCsv(Path path) {
+
+        return readCsv(path, 6, fields -> {
             if (!isValidIata(fields[1])) {
                 throw new IllegalArgumentException(
                         "invalid IATA format; expected 3 uppercase letters (A-Z)"
@@ -44,8 +48,12 @@ public class CsvReader {
     }
 
     public List<Flight> readFlightsFromCsv() {
+        return readFlightsFromCsv(FLIGHTS_PATH);
+    }
 
-        return readCsv(FLIGHTS_PATH, 8, fields -> {
+    List<Flight> readFlightsFromCsv(Path path) {
+
+        return readCsv(path, 8, fields -> {
             if (!isValidIata(fields[1]) || !isValidIata(fields[2])) {
                 throw new IllegalArgumentException(
                         "invalid origin or destination IATA format; expected 3 uppercase letters (A-Z)"
