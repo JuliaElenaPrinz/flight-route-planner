@@ -2,6 +2,7 @@ package at.hochschule.burgenland.bswe.algo.comparator;
 
 import at.hochschule.burgenland.bswe.algo.model.Flight;
 import at.hochschule.burgenland.bswe.algo.model.Route;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalTime;
@@ -11,16 +12,25 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class PriceComparatorTest {
 
-    @Test
-    void routeAIsCheaperThanB() {
-        Flight flight1 = new Flight(
+    private Flight flight1;
+    private Flight flight2;
+
+    @BeforeEach
+    void setUp() {
+        flight1 = new Flight(
                 2, "VIE", "FRA", "Austrian", "OS1002",
                 90, 65.00, LocalTime.of(7, 0)
         );
-        Flight flight2 = new Flight(
+
+        flight2 = new Flight(
                 3, "FRA", "LHR", "Lufthansa", "LH1003",
                 95, 75.00, LocalTime.of(9, 15)
         );
+
+    }
+
+    @Test
+    void routeAIsCheaperThanB() {
 
         Route routeA = new Route(1, List.of(flight1));
         Route routeB = new Route(2, List.of(flight2));
@@ -33,14 +43,6 @@ public class PriceComparatorTest {
 
     @Test
     void routeAIsMoreExpensiveThanB() {
-        Flight flight1 = new Flight(
-                2, "VIE", "FRA", "Austrian", "OS1002",
-                90, 65.00, LocalTime.of(7, 0)
-        );
-        Flight flight2 = new Flight(
-                3, "FRA", "LHR", "Lufthansa", "LH1003",
-                95, 75.00, LocalTime.of(9, 15)
-        );
 
         Route routeA = new Route(1, List.of(flight2));
         Route routeB = new Route(2, List.of(flight1));
