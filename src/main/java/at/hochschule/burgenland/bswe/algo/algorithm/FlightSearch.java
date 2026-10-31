@@ -31,6 +31,11 @@ public class FlightSearch {
             }
             flightsByAirline.get((flight.airline())).add(flight);
 
+            if(!flightsByFlightNumber.containsKey(flight.flightNumber())){
+                flightsByFlightNumber.put(flight.flightNumber(), new ArrayList<>());
+            }
+            flightsByFlightNumber.get(flight.flightNumber()).add(flight);
+
         }
 
     }
@@ -53,6 +58,13 @@ public class FlightSearch {
 
     public List<Flight> findByAirline(String airline) {
         List<Flight> foundFlights = flightsByAirline.get(airline);
+        if (foundFlights == null) {
+            return new ArrayList<>();
+        }
+        return new ArrayList<>(foundFlights);
+    }
+    public List<Flight> findByFlightNumber(String flightNumber) {
+        List<Flight> foundFlights = flightsByFlightNumber.get(flightNumber);
         if (foundFlights == null) {
             return new ArrayList<>();
         }
