@@ -5,7 +5,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalTime;
-import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -49,6 +48,16 @@ public class FlightSearchTest {
         assertEquals(List.of(flight1,flight2), foundFlights);
 
     }
+    @Test
+    void findOnlyFlightsWithMatchingDestination(){
+        List<Flight> flights = List.of(flight1,flight2,flight3,flight4);
+
+        FlightSearch fs = new FlightSearch(flights);
+        List<Flight> foundFlights = fs.findByDestination("LHR");
+
+        assertEquals(List.of(flight1,flight3), foundFlights);
+
+    }
 
     @Test
     void returnsEmptyListWhenNoFlightsMatchOrigin(){
@@ -56,6 +65,15 @@ public class FlightSearchTest {
 
         FlightSearch fs = new FlightSearch(flights);
         List<Flight> foundFlights = fs.findByOrigin("LHR");
+
+        assertTrue(foundFlights.isEmpty());
+    }
+    @Test
+    void returnsEmptyListWhenNoFlightsMatchDestination(){
+        List<Flight> flights = List.of(flight1,flight2,flight3,flight4);
+
+        FlightSearch fs = new FlightSearch(flights);
+        List<Flight> foundFlights = fs.findByDestination("JFK");
 
         assertTrue(foundFlights.isEmpty());
     }
