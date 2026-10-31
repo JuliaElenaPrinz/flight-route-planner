@@ -58,6 +58,16 @@ public class FlightSearchTest {
         assertEquals(List.of(flight1,flight3), foundFlights);
 
     }
+    @Test
+    void findOnlyFlightsWithMatchingAirline(){
+        List<Flight> flights = List.of(flight1,flight2,flight3,flight4);
+
+        FlightSearch fs = new FlightSearch(flights);
+        List<Flight> foundFlights = fs.findByAirline("Austrian");
+
+        assertEquals(List.of(flight1,flight2,flight4), foundFlights);
+
+    }
 
     @Test
     void returnsEmptyListWhenNoFlightsMatchOrigin(){
@@ -74,6 +84,15 @@ public class FlightSearchTest {
 
         FlightSearch fs = new FlightSearch(flights);
         List<Flight> foundFlights = fs.findByDestination("JFK");
+
+        assertTrue(foundFlights.isEmpty());
+    }
+    @Test
+    void returnsEmptyListWhenNoFlightsMatchAirline(){
+        List<Flight> flights = List.of(flight1,flight2,flight3,flight4);
+
+        FlightSearch fs = new FlightSearch(flights);
+        List<Flight> foundFlights = fs.findByAirline("Air France");
 
         assertTrue(foundFlights.isEmpty());
     }
