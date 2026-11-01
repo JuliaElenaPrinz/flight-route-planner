@@ -2,6 +2,7 @@ package at.hochschule.burgenland.bswe.algo.io;
 
 import at.hochschule.burgenland.bswe.algo.model.Airport;
 import at.hochschule.burgenland.bswe.algo.model.Flight;
+import at.hochschule.burgenland.bswe.algo.model.Route;
 import lombok.extern.log4j.Log4j2;
 
 import java.io.BufferedReader;
@@ -19,55 +20,98 @@ import java.util.function.Function;
 @Log4j2
 public class CsvReader {
 
-    public List<Airport> readAirportsFromCsv() {
-        Path path = Paths.get("src", "main", "resources", "airports.csv");
+    private static final Path AIRPORTS_PATH = Paths.get("src", "main", "resources", "airports.csv");
+    private static final Path FLIGHTS_PATH = Paths.get("src", "main", "resources", "flights.csv");
 
-        return readCsv(path, 6, fields -> {
+    public List<Airport> readAirportsFromCsv() {
+
+        return readCsv(AIRPORTS_PATH, 6, fields -> {
             if (!isValidIata(fields[1])) {
                 throw new IllegalArgumentException(
                         "invalid IATA format; expected 3 uppercase letters (A-Z)"
                 );
             }
-//id,iata,city,country,latitude,longitude
+
             return new Airport(
-                    Integer.parseInt(fields[0]),
-                    fields[1],
-                    fields[2],
-                    fields[3],
-                    Double.parseDouble(fields[4]),
-                    Double.parseDouble(fields[5])
+                    Integer.parseInt(fields[0]),    //id
+                    fields[1],                      //iata
+                    fields[2],                      //city
+                    fields[3],                      //country
+                    Double.parseDouble(fields[4]),  //latitude
+                    Double.parseDouble(fields[5])   //longitude
             );
         });
     }
 
     public List<Flight> readFlightsFromCsv() {
-        Path path = Paths.get("src", "main", "resources", "flights.csv");
 
-        return readCsv(path, 8, fields -> {
+        return readCsv(FLIGHTS_PATH, 8, fields -> {
             if (!isValidIata(fields[1]) || !isValidIata(fields[2])) {
                 throw new IllegalArgumentException(
-                        "invalid origin or destination IATA format"
+                        "invalid origin or destination IATA format; expected 3 uppercase letters (A-Z)"
                 );
             }
-//id,origin,destination,airline,flightNumber,duration,price,departureTime
+
             return new Flight(
-                    Integer.parseInt(fields[0]),
-                    fields[1],
-                    fields[2],
-                    fields[3],
-                    fields[4],
-                    Integer.parseInt(fields[5]),
-                    Double.parseDouble(fields[6]),
-                    LocalTime.parse(fields[7])
+                    Integer.parseInt(fields[0]),        //id
+                    fields[1],                          //origin
+                    fields[2],                          //destination
+                    fields[3],                          //airline
+                    fields[4],                          //flightNumber
+                    Integer.parseInt(fields[5]),        //duration
+                    Double.parseDouble(fields[6]),      //price
+                    LocalTime.parse(fields[7])          //departureTime
             );
         });
     }
 
-    private <T> List<T> readCsv(
-            Path path,
-            int expectedColumns,
-            Function<String[], T> mapper
-    ) {
+    public List<Route> readRoutesFromCsv(List<Flight> flights) {
+        return readRoutesFromCsv(flights, CsvWriter.ROUTES_PATH);
+    }
+
+    List<Route> readRoutesFromCsv(List<Flight> flights, Path path) {
+
+        if (!Files.exists(path)) {
+            CsvWriter writer = new CsvWriter();
+            writer.writeRoutesToCsv(List.of(), path);
+            return new ArrayList<>();
+        }
+
+        return readCsv(path, 5, fields -> {
+            Integer.parseInt((fields[2]));
+            Double.parseDouble(fields[3]);
+            Integer.parseInt(fields[4]);
+
+            List<Flight> routeFlights = new ArrayList<>();
+
+            String[] flightIds = fields[1].split("-", -1); // "1-3-4" → "1", "3", "4"
+            for (int i = 0; i < flightIds.length; i++) {
+                int id = Integer.parseInt(flightIds[i]);
+
+                boolean found = false;
+                for (Flight flight : flights) {
+                    if (flight.id() == id) {
+                        routeFlights.add(flight);
+                        found = true;
+                        break;
+                    }
+                }
+                if (!found) {
+                    throw new IllegalArgumentException("Unknown flight Id: " + id);
+                }
+
+            }
+
+            return new Route(
+                    Integer.parseInt(fields[0]),    //id
+                    routeFlights                    // Liste der Flüge
+            );
+        });
+
+
+    }
+
+    private <T> List<T> readCsv(Path path, int expectedColumns, Function<String[], T> mapper) {
         List<T> result = new ArrayList<>();
 
         try (BufferedReader br = Files.newBufferedReader(path)) {
@@ -86,8 +130,7 @@ public class CsvReader {
                 String[] fields = line.split(",", -1);
 
                 if (!hasExpectedColumnCount(fields, expectedColumns)) {
-                    log.warn(
-                            "Skipping row {}: expected {} columns, found {}. Content: {}",
+                    log.warn("Skipping row {}: expected {} columns, found {}. Content: {}",
                             lineNr, expectedColumns, fields.length, line
                     );
                     continue;
@@ -98,8 +141,7 @@ public class CsvReader {
                 }
 
                 if (hasBlankField(fields)) {
-                    log.warn(
-                            "Skipping row {}: a required field is blank. Content: {}",
+                    log.warn("Skipping row {}: a required field is blank. Content: {}",
                             lineNr, line
                     );
                     continue;
