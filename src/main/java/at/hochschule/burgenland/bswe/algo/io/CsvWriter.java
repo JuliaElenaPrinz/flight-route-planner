@@ -11,6 +11,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
+import java.util.Locale;
 import java.util.StringJoiner;
 
 @Log4j2
@@ -39,7 +40,7 @@ public class CsvWriter {
                 String line = route.getId() + ","
                         + sj.toString() + ","
                         + route.getTotalDuration() + ","
-                        + route.getTotalPrice() + ","
+                        + String.format(Locale.ROOT, "%.2f", route.getTotalPrice()) + ","
                         + route.getStopovers();
 
                 bw.write(line);

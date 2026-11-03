@@ -14,7 +14,9 @@ import java.nio.file.Paths;
 import java.time.LocalTime;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Function;
 
 @Log4j2
@@ -85,7 +87,14 @@ public class CsvReader {
             return new ArrayList<>();
         }
 
+        Map<Integer, Flight> flightsById = new HashMap<>();
+        for (Flight flight : flights){
+
+            flightsById.put(flight.id(), flight);
+        }
+
         return readCsv(path, 5, fields -> {
+            // Zahlenformat prüfen; die Gesamtwerte berechnet Route selbst aus den Flügen.
             Integer.parseInt((fields[2]));
             Double.parseDouble(fields[3]);
             Integer.parseInt(fields[4]);
@@ -96,17 +105,13 @@ public class CsvReader {
             for (int i = 0; i < flightIds.length; i++) {
                 int id = Integer.parseInt(flightIds[i]);
 
-                boolean found = false;
-                for (Flight flight : flights) {
-                    if (flight.id() == id) {
-                        routeFlights.add(flight);
-                        found = true;
-                        break;
-                    }
-                }
-                if (!found) {
+                Flight flight = flightsById.get(id);
+
+                if (flight == null) {
                     throw new IllegalArgumentException("Unknown flight Id: " + id);
                 }
+
+                routeFlights.add(flight);
 
             }
 

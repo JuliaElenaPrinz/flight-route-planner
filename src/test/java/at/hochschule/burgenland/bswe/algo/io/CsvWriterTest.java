@@ -51,7 +51,7 @@ public class CsvWriterTest {
 
         assertEquals(2, lines.size());
         assertEquals("id,flights,totalDuration,totalPrice,stopovers", lines.get(0));
-        assertEquals("1,2-3,230,140.0,1", lines.get(1));
+        assertEquals("1,2-3,230,140.00,1", lines.get(1));
     }
 
     @Test
@@ -86,8 +86,8 @@ public class CsvWriterTest {
         List<String> lines = Files.readAllLines(path);
 
         assertEquals(3, lines.size());
-        assertEquals("1,2-3,230,140.0,1", lines.get(1));
-        assertEquals("2,2-3-4,780,540.0,2", lines.get(2));
+        assertEquals("1,2-3,230,140.00,1", lines.get(1));
+        assertEquals("2,2-3-4,780,540.00,2", lines.get(2));
 
     }
     @Test
@@ -102,7 +102,7 @@ public class CsvWriterTest {
 
         assertEquals(2, lines.size());
         assertEquals("id,flights,totalDuration,totalPrice,stopovers", lines.get(0));
-        assertEquals("1,2-3,230,140.0,1", lines.get(1));
+        assertEquals("1,2-3,230,140.00,1", lines.get(1));
 
         writer.writeRoutesToCsv(List.of(),path);
         lines = Files.readAllLines(path);

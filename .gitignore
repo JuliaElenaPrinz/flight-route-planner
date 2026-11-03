@@ -3,3 +3,4 @@
 /logs/**
 /target/**
 *.iml
+/src/main/resources/routes.csv
