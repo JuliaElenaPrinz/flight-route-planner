@@ -1,4 +1,4 @@
-package at.hochschule.burgenland.bswe.algo.algorithm;
+package at.hochschule.burgenland.bswe.algo.search;
 
 import at.hochschule.burgenland.bswe.algo.model.Flight;
 
