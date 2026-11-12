@@ -2,6 +2,7 @@ package at.hochschule.burgenland.bswe.algo.ui;
 
 import at.hochschule.burgenland.bswe.algo.model.Airport;
 import at.hochschule.burgenland.bswe.algo.model.Flight;
+import at.hochschule.burgenland.bswe.algo.model.Route;
 
 import java.util.List;
 import java.util.Locale;
@@ -67,4 +68,39 @@ public final class ConsolePrinter {
     public static String formatDuration(int minutes) {
         return (minutes / 60) + " h " + (minutes % 60) + " min";
     }
+
+    // Flughäfen der Route nacheinander, z. B. VIE -> FRA -> LHR
+    private static String routePath(Route route) {
+        List<Flight> flights = route.getFlights();
+        StringBuilder path = new StringBuilder(flights.get(0).origin());
+        for (Flight flight : flights) {
+            path.append(" -> ").append(flight.destination());
+        }
+        return path.toString();
+    }
+
+    // Kopfzeile einer Route, z. B. Route 3: VIE -> FRA -> LHR | 3 h 50 min | 140.00 EUR | 1 Umstieg
+    public static String routeLine(Route route) {
+        return String.format(Locale.ROOT,
+                "Route %d: %s | %s | %.2f EUR | %d Umstieg(e)",
+                route.getId(), routePath(route),
+                formatDuration(route.getTotalDuration()),
+                route.getTotalPrice(), route.getStopovers());
+    }
+
+    // Detailansicht: Kopfzeile und alle Flüge der Route
+    public static void printRoute(Route route) {
+        System.out.println(routeLine(route));
+        for (Flight flight : route.getFlights()) {
+            System.out.println("  " + flightLine(flight));
+        }
+    }
+
+    // Kurzansicht für sortierte Listen eine Zeile pro Route
+    public static void printRoutes(List<Route> routes) {
+        for (int i = 0; i < routes.size(); i++) {
+            System.out.println((i + 1) + ". " + routeLine(routes.get(i)));
+        }
+    }
+
 }

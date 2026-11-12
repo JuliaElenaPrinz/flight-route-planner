@@ -31,7 +31,7 @@ public final class QuickSort {
     // alles, was kleiner als das Pivot ist, kommt nach links
     private static <T> int partition(List<T> list, int low, int high, Comparator<? super T> comparator) {
         // mittleres Element als Pivot, damit bereits sortierte Listen nicht zum Worst Case O(n²) führen
-        int middle = low + (high - low) / 2;
+        int middle = (low + high) / 2;
         Collections.swap(list, middle, high);
         T pivot = list.get(high);
 
