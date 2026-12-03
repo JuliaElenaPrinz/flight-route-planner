@@ -9,13 +9,13 @@ import java.util.Map;
 
 public class FlightGraph {
 
-    // IATA-Code -> abgehende Flüge (Adjazenzliste)
+    // IATA code -> outbound flights (adjacency list)
     private final Map<String, List<Flight>> outgoingFlights = new HashMap<>();
 
     public FlightGraph(List<Flight> flights) {
         for (Flight flight : flights) {
             addAirport(flight.origin());
-            // Ziel auch eintragen, damit reine Ziel-Flughäfen bekannt sind
+            // Please also enter the destination so that we know which airports are the final destinations
             addAirport(flight.destination());
             outgoingFlights.get(flight.origin()).add(flight);
         }

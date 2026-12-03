@@ -19,7 +19,7 @@ public final class ConsolePrinter {
                 airport.latitude(), airport.longitude()));
     }
 
-    // Kurzansicht: eine Zeile pro Flug
+    // Summary view: one line per flight
     public static void printFlights(List<Flight> flights) {
         if (flights.isEmpty()) {
             System.out.println("Keine Flüge gefunden.");
@@ -32,7 +32,7 @@ public final class ConsolePrinter {
         }
     }
 
-    // Detailansicht (für die Suche nach Flugnummer)
+    // Detailed view (for searching by flight number)
     public static void printFlightDetails(List<Flight> flights) {
         if (flights.isEmpty()) {
             System.out.println("Kein Flug mit dieser Flugnummer gefunden.");
@@ -56,7 +56,7 @@ public final class ConsolePrinter {
         }
     }
 
-    // Wird auch von deinen Routen-Ausgaben nutzbar sein
+    // Will also be available in your route editions
     public static String flightLine(Flight flight) {
         return String.format(Locale.ROOT,
                 "%-6s %s -> %s  ab %s  %-9s %8.2f EUR  %s",
@@ -79,7 +79,7 @@ public final class ConsolePrinter {
         return path.toString();
     }
 
-    // Kopfzeile einer Route, z. B. Route 3: VIE -> FRA -> LHR | 3 h 50 min | 140.00 EUR | 1 Umstieg
+    // Route header, e.g. Route 3: VIE -> FRA -> LHR | 3 hrs 50 mins | 140.00 EUR | 1 stopover
     public static String routeLine(Route route) {
         return String.format(Locale.ROOT,
                 "Route %d: %s | %s | %.2f EUR | %d Umstieg(e)",
@@ -88,7 +88,7 @@ public final class ConsolePrinter {
                 route.getTotalPrice(), route.getStopovers());
     }
 
-    // Detailansicht: Kopfzeile und alle Flüge der Route
+    // Detailed view: Header and all flights on the route
     public static void printRoute(Route route) {
         System.out.println(routeLine(route));
         for (Flight flight : route.getFlights()) {
@@ -96,7 +96,7 @@ public final class ConsolePrinter {
         }
     }
 
-    // Kurzansicht für sortierte Listen eine Zeile pro Route
+    // Summary view for sorted lists: one row per route
     public static void printRoutes(List<Route> routes) {
         for (int i = 0; i < routes.size(); i++) {
             System.out.println((i + 1) + ". " + routeLine(routes.get(i)));

@@ -11,7 +11,7 @@ import java.util.*;
 
 public class RoutePlanner {
 
-    // max. 4 Flüge = max. 3 Umstiege
+    // max. 4 flights = max. 3 stopovers
     private static final int MAX_FLIGHTS = 4;
 
     private final FlightGraph graph;
@@ -41,7 +41,7 @@ public class RoutePlanner {
         return foundRoutes;
     }
 
-    // rekursive Tiefensuche mit Backtracking
+    // Recursive depth-first search with backtracking
     private void searchRoutes(String currentAirport, String destination, List<Flight> currentFlights,
                               Set<String> visitedAirports, List<Route> foundRoutes) {
         for (Flight flight : graph.getOutgoingFlights(currentAirport)) {
@@ -62,7 +62,7 @@ public class RoutePlanner {
                 visitedAirports.remove(nextAirport);
             }
 
-            // Backtracking: letzten Flug wieder entfernen
+            // Backtracking: Remove the last flight again
             currentFlights.remove(currentFlights.size() - 1);
         }
     }

@@ -30,7 +30,7 @@ public class CsvWriter {
             bw.write("id,flights,totalDuration,totalPrice,stopovers");
             bw.newLine();
 
-            //Liste von Flügen für diese Route, durch Bindestrich (-) getrennt. Z.B.: 1-47-18
+            //List of flights for this route, separated by a hyphen (-). E.g.: 1-47-18
             for (Route route : routes) {
                 StringJoiner sj = new StringJoiner("-");
                 for (Flight flight : route.getFlights()) {

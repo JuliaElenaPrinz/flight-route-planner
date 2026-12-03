@@ -4,8 +4,8 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 
-// Quick Sort: sortiert die Liste direkt, instabil
-// Laufzeit: im Schnitt O(n log n), im schlechtesten Fall O(n²)
+// Quick Sort: sorts the list immediately, but is unstable
+// Runtime: on average O(n log n), worst-case O(n²)
 public final class QuickSort {
 
     private QuickSort() {

@@ -29,7 +29,7 @@ public class ConsoleMenu {
                        RoutePlanner routePlanner, List<Route> routes) {
         this.flightSearch = flightSearch;
         this.routePlanner = routePlanner;
-        // eigene Kopie, weil neu berechnete Routen dazukommen
+        // a separate copy, as newly calculated routes will be added
         this.routes = new ArrayList<>(routes);
 
         for (Airport airport : airports) {
@@ -147,7 +147,7 @@ public class ConsoleMenu {
         );
     }
 
-    // Routenberechnung
+    // Route calculation
 
     private void calculateRoute() {
         Airport origin = readAirport("IATA-Code des Startflughafens: ");
@@ -203,8 +203,8 @@ public class ConsoleMenu {
         }
     }
 
-    // Speichert die Route mit der nächsten freien ID in routes.csv.
-    // Ist dieselbe Route (gleiche Flüge) schon gespeichert, wird diese wiederverwendet.
+    // Saves the route with the next available ID in routes.csv.
+    // If the same route (same flights) has already been saved, it will be reused.
     private Route saveRoute(Route found) {
         List<Flight> flights = found.getFlights();
         int nextId = 1;
@@ -229,7 +229,7 @@ public class ConsoleMenu {
         return route;
     }
 
-    // ===== Sortierung =====
+    // ===== Sorting =====
 
     private void sortRoutes() {
         if (routes.isEmpty()) {
@@ -271,7 +271,7 @@ public class ConsoleMenu {
         ConsolePrinter.printRoutes(selected);
     }
 
-    // Liest IDs wie 1,3,5 odeer 1 3 5 jede ID muss existieren.
+    // Reads IDs such as 1, 3, 5 or 1 3 5; each ID must exist.
     private List<Route> readRouteIds() {
         Map<Integer, Route> routesById = new HashMap<>();
         List<Integer> ids = new ArrayList<>();
@@ -287,7 +287,7 @@ public class ConsoleMenu {
         }
 
         List<Route> selected = new ArrayList<>();
-        // Trennzeichen: Beistrich und/oder Leerzeichen
+        // Separators: comma and/or space
         for (String part : input.split("[,\\s]+")) {
             if (part.isEmpty()) {
                 continue;
@@ -343,7 +343,7 @@ public class ConsoleMenu {
         }
     }
 
-    // Gemeinsame Prüfung für Start- und Zielflughafen.
+    // Joint inspection of the departure and arrival airports.
     private Airport readAirport(String prompt) {
         String iata = readRequiredInput(prompt);
         if (iata == null) {
@@ -370,7 +370,7 @@ public class ConsoleMenu {
         return airport;
     }
 
-    // Verhindert leere Sucheingaben.
+    // Prevents empty search entries.
     private String readRequiredInput(String prompt) {
         String input = readInput(prompt);
         if (input == null) {
@@ -385,7 +385,7 @@ public class ConsoleMenu {
         return input;
     }
 
-    // Liest eine Zeile; bei beendetem Eingabestrom wird null geliefert.
+    // Reads a line; returns zero when the input stream is empty.
     private String readInput(String prompt) {
         System.out.print(prompt);
 
