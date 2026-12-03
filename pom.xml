@@ -2,7 +2,7 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>at.hochschule.burgenland.bswe.algo</groupId>
-    <artifactId>template</artifactId>
+    <artifactId>flight-route-planner</artifactId>
     <version>1.0.0</version>
 
     <properties>
