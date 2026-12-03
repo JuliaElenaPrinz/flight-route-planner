@@ -17,8 +17,8 @@ public class Main {
         CsvReader reader = new CsvReader();
 
         List<Airport> airports = reader.readAirportsFromCsv();
-        List<Flight> flights = reader.readFlightsFromCsv();
-        // routes.csv wird angelegt, falls sie noch nicht existiert
+        List<Flight> flights = reader.readFlightsFromCsv(airports);
+        // routes.csv will be created if it does not already exist
         List<Route> routes = reader.readRoutesFromCsv(flights);
 
         FlightSearch flightSearch = new FlightSearch(flights);

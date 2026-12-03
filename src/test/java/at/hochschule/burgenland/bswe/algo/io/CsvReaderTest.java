@@ -38,6 +38,18 @@ public class CsvReaderTest {
 
     }
 
+    private static List<Airport> airports(String... iatas) {
+        List<Airport> result = new java.util.ArrayList<>();
+        for (int i = 0; i < iatas.length; i++) {
+            result.add(new Airport(i + 1, iatas[i], "City", "Country", 0.0, 0.0));
+        }
+        return result;
+    }
+
+    private static final String AIRPORT_HEADER = "id,iata,city,country,latitude,longitude";
+    private static final String FLIGHT_HEADER =
+            "id,origin,destination,airline,flightNumber,duration,price,departureTime";
+
     @Test
     void readAirportWithAllFields() throws IOException {
         Path path = tempDir.resolve("airports.csv");
@@ -96,6 +108,38 @@ public class CsvReaderTest {
     }
 
     @Test
+    void skipsAirportsWithDuplicateId() throws IOException {
+        Path path = tempDir.resolve("airports.csv");
+        Files.write(path, List.of(
+                AIRPORT_HEADER,
+                "1,VIE,Vienna,Austria,48.110,16.570",
+                "1,FRA,Frankfurt,Germany,50.033,8.570",
+                "3,LHR,London,United Kingdom,51.470,-0.459"
+        ));
+        List<Airport> airports = new CsvReader().readAirportsFromCsv(path);
+
+        assertEquals(2, airports.size());
+        assertEquals("VIE", airports.get(0).iata());
+        assertEquals("LHR", airports.get(1).iata());
+    }
+
+    @Test
+    void skipsAirportsWithDuplicateIata() throws IOException {
+        Path path = tempDir.resolve("airports.csv");
+        Files.write(path, List.of(
+                AIRPORT_HEADER,
+                "1,VIE,Vienna,Austria,48.110,16.570",
+                "2,VIE,Wien,Austria,48.110,16.570",
+                "3,LHR,London,United Kingdom,51.470,-0.459"
+        ));
+        List<Airport> airports = new CsvReader().readAirportsFromCsv(path);
+
+        assertEquals(2, airports.size());
+        assertEquals(1, airports.get(0).id());
+        assertEquals(3, airports.get(1).id());
+    }
+
+    @Test
     void throwsUncheckedIOExceptionWhenAirportsFileIsMissing() {
         Path path = tempDir.resolve("airports.csv");
 
@@ -138,7 +182,7 @@ public class CsvReaderTest {
                 "2,VIE,FRA,Austrian,OS1002,90,65.00,07:00"
         ));
         CsvReader reader = new CsvReader();
-        List<Flight> flights = reader.readFlightsFromCsv(path);
+        List<Flight> flights = reader.readFlightsFromCsv(path, airports("VIE", "FRA"));
 
         assertEquals(1, flights.size());
         assertEquals(2, flights.get(0).id());
@@ -162,7 +206,7 @@ public class CsvReaderTest {
                 "3,VIE,FRA,Austrian,OS1003,90,65.00,07:00"
         ));
         CsvReader reader = new CsvReader();
-        List<Flight> flights = reader.readFlightsFromCsv(path);
+        List<Flight> flights = reader.readFlightsFromCsv(path, airports("VIE", "FRA"));
 
         assertEquals(1, flights.size());
         assertEquals(3, flights.get(0).id());
@@ -181,12 +225,88 @@ public class CsvReaderTest {
                 "3,VIE,FRA,Austrian,OS1003,90,65.00,07:00"
         ));
         CsvReader reader = new CsvReader();
-        List<Flight> flights = reader.readFlightsFromCsv(path);
+        List<Flight> flights = reader.readFlightsFromCsv(path, airports("VIE", "FRA"));
 
         assertEquals(1, flights.size());
         assertEquals(3, flights.get(0).id());
-        assertEquals(LocalTime.of(7,0), flights.get(0).departureTime());
+        assertEquals(LocalTime.of(7, 0), flights.get(0).departureTime());
 
+    }
+
+    @Test
+    void skipsFlightsWithDuplicateId() throws IOException {
+        Path path = tempDir.resolve("flights.csv");
+        Files.write(path, List.of(
+                FLIGHT_HEADER,
+                "1,VIE,FRA,Austrian,OS1001,90,65.00,07:00",
+                "1,VIE,LHR,Austrian,OS1002,150,220.00,08:00",
+                "3,FRA,LHR,Lufthansa,LH1003,95,75.00,09:15"
+        ));
+        List<Flight> flights = new CsvReader().readFlightsFromCsv(path, airports("VIE", "FRA", "LHR"));
+
+        assertEquals(2, flights.size());
+        assertEquals("OS1001", flights.get(0).flightNumber());
+        assertEquals("LH1003", flights.get(1).flightNumber());
+    }
+
+    @Test
+    void skipsFlightsWithDuplicateFlightNumber() throws IOException {
+        Path path = tempDir.resolve("flights.csv");
+        Files.write(path, List.of(
+                FLIGHT_HEADER,
+                "1,VIE,FRA,Austrian,OS1001,90,65.00,07:00",
+                "2,VIE,LHR,Austrian,OS1001,150,220.00,08:00",
+                "3,FRA,LHR,Lufthansa,LH1003,95,75.00,09:15"
+        ));
+        List<Flight> flights = new CsvReader().readFlightsFromCsv(path, airports("VIE", "FRA", "LHR"));
+
+        assertEquals(2, flights.size());
+        assertEquals(1, flights.get(0).id());
+        assertEquals(3, flights.get(1).id());
+    }
+
+    @Test
+    void skipsFlightsWithNegativeOrNonFinitePrice() throws IOException {
+        Path path = tempDir.resolve("flights.csv");
+        Files.write(path, List.of(
+                FLIGHT_HEADER,
+                "1,VIE,FRA,Austrian,OS1001,90,-65.00,07:00",
+                "2,VIE,FRA,Austrian,OS1002,90,NaN,07:00",
+                "3,VIE,FRA,Austrian,OS1003,90,0.00,07:00",
+                "4,VIE,FRA,Austrian,OS1004,90,65.00,07:00"
+        ));
+        List<Flight> flights = new CsvReader().readFlightsFromCsv(path, airports("VIE", "FRA"));
+
+        assertEquals(2, flights.size());
+        assertEquals(3, flights.get(0).id());
+        assertEquals(4, flights.get(1).id());
+    }
+
+    @Test
+    void skipsFlightsWithUnknownOriginOrDestinationAirport() throws IOException {
+        Path path = tempDir.resolve("flights.csv");
+        Files.write(path, List.of(
+                FLIGHT_HEADER,
+                "1,XXX,FRA,Austrian,OS1001,90,65.00,07:00",
+                "2,VIE,YYY,Austrian,OS1002,90,65.00,07:00",
+                "3,VIE,FRA,Austrian,OS1003,90,65.00,07:00"
+        ));
+        List<Flight> flights = new CsvReader().readFlightsFromCsv(path, airports("VIE", "FRA"));
+
+        assertEquals(1, flights.size());
+        assertEquals(3, flights.get(0).id());
+    }
+
+    @Test
+    void skipsAllFlightsWhenNoAirportsAreKnown() throws IOException {
+        Path path = tempDir.resolve("flights.csv");
+        Files.write(path, List.of(
+                FLIGHT_HEADER,
+                "1,VIE,FRA,Austrian,OS1001,90,65.00,07:00"
+        ));
+        List<Flight> flights = new CsvReader().readFlightsFromCsv(path, List.of());
+
+        assertTrue(flights.isEmpty());
     }
 
 

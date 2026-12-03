@@ -13,10 +13,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.LocalTime;
 import java.time.format.DateTimeParseException;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.function.Function;
 
 @Log4j2
@@ -30,6 +27,8 @@ public class CsvReader {
     }
 
     List<Airport> readAirportsFromCsv(Path path) {
+        Set<Integer> airportIds = new HashSet<>();
+        Set<String> airportIatas = new HashSet<>();
 
         return readCsv(path, 6, fields -> {
             if (!isValidIata(fields[1])) {
@@ -37,23 +36,46 @@ public class CsvReader {
                         "invalid IATA format; expected 3 uppercase letters (A-Z)"
                 );
             }
+            int id = Integer.parseInt(fields[0]);
+            String iata = fields[1];
 
-            return new Airport(
-                    Integer.parseInt(fields[0]),    //id
-                    fields[1],                      //iata
-                    fields[2],                      //city
-                    fields[3],                      //country
-                    Double.parseDouble(fields[4]),  //latitude
-                    Double.parseDouble(fields[5])   //longitude
+            if (airportIds.contains(id)) {
+                throw new IllegalArgumentException(
+                        "Duplicate airport ID: " + id
+                );
+            }
+            if (airportIatas.contains(iata)) {
+                throw new IllegalArgumentException(
+                        "Duplicate airport IATA: " + iata
+                );
+            }
+            Airport airport = new Airport(
+                    id,                                 //id
+                    iata,                               //iata
+                    fields[2],                          //city
+                    fields[3],                          //country
+                    Double.parseDouble(fields[4]),      //latitude
+                    Double.parseDouble(fields[5])       //longitude
             );
+
+            airportIds.add(id);
+            airportIatas.add(iata);
+            return airport;
         });
     }
 
-    public List<Flight> readFlightsFromCsv() {
-        return readFlightsFromCsv(FLIGHTS_PATH);
+    public List<Flight> readFlightsFromCsv(List<Airport> airports) {
+        return readFlightsFromCsv(FLIGHTS_PATH, airports);
     }
 
-    List<Flight> readFlightsFromCsv(Path path) {
+    List<Flight> readFlightsFromCsv(Path path, List<Airport> airports) {
+        Set<Integer> flightIds = new HashSet<>();
+        Set<String> flightNumbers = new HashSet<>();
+        Set<String> knownIatas = new HashSet<>();
+
+        for (Airport airport : airports) {
+            knownIatas.add(airport.iata());
+        }
 
         return readCsv(path, 8, fields -> {
             if (!isValidIata(fields[1]) || !isValidIata(fields[2])) {
@@ -62,16 +84,54 @@ public class CsvReader {
                 );
             }
 
-            return new Flight(
-                    Integer.parseInt(fields[0]),        //id
+            if (!knownIatas.contains(fields[1])) {
+                throw new IllegalArgumentException(
+                        "Unknown origin airport: " + fields[1]
+                );
+            }
+            if (!knownIatas.contains(fields[2])) {
+                throw new IllegalArgumentException(
+                        "Unknown destination airport: " + fields[2]
+                );
+            }
+
+            int id = Integer.parseInt(fields[0]);
+            String flightNumber = fields[4];
+            double price = Double.parseDouble(fields[6]);
+
+
+            if (flightIds.contains(id)) {
+                throw new IllegalArgumentException(
+                        "Duplicate flight ID: " + id
+                );
+            }
+
+            if (flightNumbers.contains(flightNumber)) {
+                throw new IllegalArgumentException(
+                        "Duplicate flight number: " + flightNumber
+                );
+            }
+
+            if (price < 0 || !Double.isFinite(price)) {
+                throw new IllegalArgumentException(
+                        "Invalid flight price: " + price
+                );
+            }
+
+            Flight flight = new Flight(
+                    id,        //id
                     fields[1],                          //origin
                     fields[2],                          //destination
                     fields[3],                          //airline
-                    fields[4],                          //flightNumber
+                    flightNumber,                       //flightNumber
                     Integer.parseInt(fields[5]),        //duration
-                    Double.parseDouble(fields[6]),      //price
+                    price,                              //price
                     LocalTime.parse(fields[7])          //departureTime
             );
+
+            flightIds.add(id);
+            flightNumbers.add(flightNumber);
+            return flight;
         });
     }
 
@@ -88,13 +148,13 @@ public class CsvReader {
         }
 
         Map<Integer, Flight> flightsById = new HashMap<>();
-        for (Flight flight : flights){
+        for (Flight flight : flights) {
 
             flightsById.put(flight.id(), flight);
         }
 
         return readCsv(path, 5, fields -> {
-            // Zahlenformat prüfen; die Gesamtwerte berechnet Route selbst aus den Flügen.
+            // Check the number format; the route calculates the total figures itself based on the flights.
             Integer.parseInt((fields[2]));
             Double.parseDouble(fields[3]);
             Integer.parseInt(fields[4]);
@@ -117,7 +177,7 @@ public class CsvReader {
 
             return new Route(
                     Integer.parseInt(fields[0]),    //id
-                    routeFlights                    // Liste der Flüge
+                    routeFlights                    //List of flights
             );
         });
 
@@ -128,7 +188,7 @@ public class CsvReader {
         List<T> result = new ArrayList<>();
 
         try (BufferedReader br = Files.newBufferedReader(path)) {
-            br.readLine(); // Header überspringen
+            br.readLine(); // Skip header
 
             String line;
             int lineNr = 1;
@@ -194,6 +254,7 @@ public class CsvReader {
     private boolean hasExpectedColumnCount(String[] fields, int expected) {
         return fields.length == expected;
     }
+
 }
 
 
